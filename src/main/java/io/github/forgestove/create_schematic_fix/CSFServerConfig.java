@@ -20,6 +20,7 @@ public class CSFServerConfig {
 		public boolean itemVaultFix = true;
 		public boolean beltFix = true;
 		public boolean packagerFix = true;
+		public boolean pillarFix = true;
 		public boolean powderSnowFix = true;
 	}
 	public static class Extra {
