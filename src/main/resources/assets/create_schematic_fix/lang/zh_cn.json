@@ -25,12 +25,18 @@
 	"create_schematic_fix.config.option.fix.itemVaultFix.tooltip": "蓝图打印物品保险库时保留控制器与尺寸信息，变换结构时修正控制器坐标",
 	"create_schematic_fix.config.option.fix.mechanicalArmFix": "机械臂打印顺序修复",
 	"create_schematic_fix.config.option.fix.mechanicalArmFix.tooltip": "蓝图打印时让机械臂在传送带漏斗等方块之后放置，避免交互点丢失",
+	"create_schematic_fix.config.option.fix.mechanicalPistonFix": "动力活塞打印修复",
+	"create_schematic_fix.config.option.fix.mechanicalPistonFix.tooltip": "蓝图打印动力活塞头时正常放置并消耗活塞杆",
 	"create_schematic_fix.config.option.fix.packagerFix": "打包机激活状态修复",
 	"create_schematic_fix.config.option.fix.packagerFix.tooltip": "蓝图打印打包机、理包机及其所有扩展变体时保留红石激活状态",
 	"create_schematic_fix.config.option.fix.pillarFix": "连接纹理柱打印修复",
 	"create_schematic_fix.config.option.fix.pillarFix.tooltip": "蓝图打印安山岩柱等连接纹理柱时保留连接状态，旋转或镜像蓝图时同步变换连接方向",
+	"create_schematic_fix.config.option.fix.pistonFix": "活塞打印修复",
+	"create_schematic_fix.config.option.fix.pistonFix.tooltip": "蓝图打印伸出状态的原版活塞时保留伸出状态并打印活塞头，无头活塞保持无头",
 	"create_schematic_fix.config.option.fix.powderSnowFix": "细雪打印修复",
 	"create_schematic_fix.config.option.fix.powderSnowFix.tooltip": "蓝图打印细雪时退回空桶",
 	"create_schematic_fix.config.option.fix.poweredShaftFix": "动力曲柄打印修复",
-	"create_schematic_fix.config.option.fix.poweredShaftFix.tooltip": "修复蓝图打印动力曲柄时无法正常放置，并且不计算材料需求的问题"
+	"create_schematic_fix.config.option.fix.poweredShaftFix.tooltip": "修复蓝图打印动力曲柄时无法正常放置，并且不计算材料需求的问题",
+	"create_schematic_fix.config.option.fix.schematicannonOutputFix": "蓝图加农炮输出溢出修复",
+	"create_schematic_fix.config.option.fix.schematicannonOutputFix.tooltip": "蓝图加农炮输出槽中的物品堆叠数量超过原版上限时，将多余物品输出到相邻容器，没有可用容器时掉落在蓝图加农炮处"
 }

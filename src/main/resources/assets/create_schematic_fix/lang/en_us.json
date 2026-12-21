@@ -25,12 +25,18 @@
 	"create_schematic_fix.config.option.fix.itemVaultFix.tooltip": "Keeps controller and size information when printing item vaults and corrects the controller position when transforming structures",
 	"create_schematic_fix.config.option.fix.mechanicalArmFix": "Mechanical arm print order fix",
 	"create_schematic_fix.config.option.fix.mechanicalArmFix.tooltip": "Places mechanical arms after blocks such as belt funnels when printing, preventing interaction points from being lost",
+	"create_schematic_fix.config.option.fix.mechanicalPistonFix": "Mechanical piston printing fix",
+	"create_schematic_fix.config.option.fix.mechanicalPistonFix.tooltip": "Prints mechanical piston heads and consumes a piston extension pole",
 	"create_schematic_fix.config.option.fix.packagerFix": "Packager activation fix",
 	"create_schematic_fix.config.option.fix.packagerFix.tooltip": "Keeps the redstone-powered state when printing packagers, repackagers and their addon variants",
 	"create_schematic_fix.config.option.fix.pillarFix": "Connected pillar printing fix",
 	"create_schematic_fix.config.option.fix.pillarFix.tooltip": "Keeps connection states when printing connected pillars such as andesite pillars and transforms connection directions when rotating or mirroring blueprints",
+	"create_schematic_fix.config.option.fix.pistonFix": "Piston printing fix",
+	"create_schematic_fix.config.option.fix.pistonFix.tooltip": "Keeps extended vanilla pistons extended and prints their piston heads, leaving headless pistons headless",
 	"create_schematic_fix.config.option.fix.powderSnowFix": "Powder snow printing fix",
 	"create_schematic_fix.config.option.fix.powderSnowFix.tooltip": "Returns an empty bucket when printing powder snow",
 	"create_schematic_fix.config.option.fix.poweredShaftFix": "Powered shaft printing fix",
-	"create_schematic_fix.config.option.fix.poweredShaftFix.tooltip": "Fixes powered shafts not being placed correctly and their materials not being counted when printing blueprints"
+	"create_schematic_fix.config.option.fix.poweredShaftFix.tooltip": "Fixes powered shafts not being placed correctly and their materials not being counted when printing blueprints",
+	"create_schematic_fix.config.option.fix.schematicannonOutputFix": "Schematicannon output stack overflow fix",
+	"create_schematic_fix.config.option.fix.schematicannonOutputFix.tooltip": "When a stack in a schematicannon output slot exceeds the vanilla stack limit, moves the excess items into adjacent containers, or drops them at the schematicannon if none can accept them"
 }

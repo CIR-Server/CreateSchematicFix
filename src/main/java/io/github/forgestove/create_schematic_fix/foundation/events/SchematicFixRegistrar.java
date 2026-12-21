@@ -16,6 +16,7 @@ public class SchematicFixRegistrar {
 			ItemVaultWriteFix.register();
 			PackagerWriteFix.register();
 			ChainConveyorRequireFix.register();
+			PistonRequireFix.register();
 			PoweredShaftRequireFix.register();
 		}));
 	}

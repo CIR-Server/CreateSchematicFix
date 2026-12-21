@@ -22,6 +22,9 @@ public class CSFServerConfig {
 		public boolean packagerFix = true;
 		public boolean pillarFix = true;
 		public boolean powderSnowFix = true;
+		public boolean pistonFix = true;
+		public boolean mechanicalPistonFix = true;
+		public boolean schematicannonOutputFix = true;
 	}
 	public static class Extra {
 		public boolean fluidBlockPrint = true;
