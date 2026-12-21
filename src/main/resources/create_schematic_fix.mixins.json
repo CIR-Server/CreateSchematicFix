@@ -10,6 +10,8 @@
 		"fix.belt.LaunchedItemForBeltMixin",
 		"fix.belt.SchematicannonBeltDyeFixMixin",
 		"fix.chainconveyor.ChainConveyorSchematicFixMixin",
+		"fix.chainconveyor.SchematicannonChainConveyorFixMixin",
+		"fix.chainconveyor.SchematicPrinterChainConveyorFixMixin",
 		"fix.coordinate.SchematicExportCoordinateFixMixin",
 		"fix.copycat.RotatedPillarConnectionFixMixin",
 		"fix.crafter.MechanicalCrafterMirrorFixMixin",

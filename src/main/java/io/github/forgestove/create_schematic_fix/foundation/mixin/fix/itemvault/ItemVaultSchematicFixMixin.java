@@ -24,6 +24,7 @@ public abstract class ItemVaultSchematicFixMixin implements TransformableBlockEn
 	}
 	@Inject(method = "updateConnectivity", at = @At("HEAD"), cancellable = true)
 	private void skipConnectivityWhilePlacing(CallbackInfo ci) {
-		if (SchematicPlacementContext.isPlacing()) ci.cancel();
+		var self = (ItemVaultBlockEntity) (Object) this;
+		if (SchematicPlacementContext.isPlacing(self.getLevel(), self.getBlockPos())) ci.cancel();
 	}
 }

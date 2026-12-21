@@ -35,7 +35,7 @@ public abstract class ConnectedPillarSchematicFixMixin extends LayeredBlock {
 	}
 	@Inject(method = "onPlace", at = @At("HEAD"), cancellable = true)
 	private void skipTickWhenPlacing(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving, CallbackInfo ci) {
-		if (CSF.serverConfig.fix.pillarFix && SchematicPlacementContext.isPlacing()) ci.cancel();
+		if (CSF.serverConfig.fix.pillarFix && SchematicPlacementContext.isPlacing(level, pos)) ci.cancel();
 	}
 	@Override
 	protected @NotNull BlockState rotate(@NotNull BlockState state, @NotNull Rotation rotation) {

@@ -22,7 +22,8 @@ public abstract class FluidTankSchematicFixMixin {
 	}
 	@Inject(method = "updateConnectivity", at = @At("HEAD"), cancellable = true)
 	private void skipConnectivityWhilePlacing(CallbackInfo ci) {
-		if (SchematicPlacementContext.isPlacing()) ci.cancel();
+		var self = (FluidTankBlockEntity) (Object) this;
+		if (SchematicPlacementContext.isPlacing(self.getLevel(), self.getBlockPos())) ci.cancel();
 	}
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void refreshBoilerHeat(CallbackInfo ci) {
