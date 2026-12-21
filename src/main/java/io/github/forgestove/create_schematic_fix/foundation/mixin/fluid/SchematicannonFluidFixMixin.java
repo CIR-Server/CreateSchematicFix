@@ -2,6 +2,7 @@ package io.github.forgestove.create_schematic_fix.foundation.mixin.fluid;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement.StackRequirement;
 import io.github.forgestove.create_schematic_fix.CSF;
+import io.github.forgestove.create_schematic_fix.foundation.util.FluidRequirementHelper;
 import io.github.forgestove.create_schematic_fix.foundation.util.FluidStackRequirement;
 import io.github.forgestove.create_schematic_fix.foundation.util.PowderSnowBucketRequirement;
 import net.createmod.catnip.data.Iterate;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -45,6 +47,29 @@ public abstract class SchematicannonFluidFixMixin {
 			if (blockEntity == null) continue;
 			var capability = level.getCapability(FluidHandler.BLOCK, blockEntity.getBlockPos(), facing.getOpposite());
 			if (capability != null && seen.add(capability)) csf$attachedFluidHandlers.add(capability);
+		}
+	}
+	@Inject(method = "updateChecklist", at = @At("TAIL"))
+	private void collectFluidGathered(CallbackInfo ci) {
+		var self = (SchematicannonBlockEntity) (Object) this;
+		if (self.getLevel() == null || self.getLevel().isClientSide || self.checklist == null) return;
+		csf$attachedFluidHandlers.removeIf(Objects::isNull);
+		if (csf$attachedFluidHandlers.isEmpty()) return;
+		for (var requiredItem : self.checklist.required.keySet()) {
+			var amount = 0L;
+			var infinite = false;
+			for (var handler : csf$attachedFluidHandlers)
+				for (var tank = 0; tank < handler.getTanks(); tank++) {
+					var fluid = handler.getFluidInTank(tank);
+					if (!FluidRequirementHelper.isPrintable(fluid) || fluid.getFluid().getBucket() != requiredItem) continue;
+					amount += fluid.getAmount();
+					if (FluidRequirementHelper.isInfiniteFluidSupply(handler, fluid)) infinite = true;
+				}
+			var buckets = infinite
+				? self.checklist.required.getInt(requiredItem)
+				: (int) Math.min(Integer.MAX_VALUE, amount / FluidType.BUCKET_VOLUME);
+			if (buckets <= 0) continue;
+			self.checklist.gathered.put(requiredItem, self.checklist.gathered.getOrDefault(requiredItem, 0) + buckets);
 		}
 	}
 	@Inject(method = "grabItemsFromAttachedInventories", at = @At("HEAD"), cancellable = true)
@@ -95,6 +120,7 @@ public abstract class SchematicannonFluidFixMixin {
 		var found = 0;
 		for (var handler : csf$attachedFluidHandlers) {
 			if (found >= required.getAmount()) break;
+			if (FluidRequirementHelper.isInfiniteFluidSupply(handler, required)) return required.getAmount();
 			var drained = handler.drain(required.copyWithAmount(required.getAmount() - found), FluidAction.SIMULATE);
 			if (drained.isEmpty() || !FluidStack.isSameFluidSameComponents(drained, required)) continue;
 			found += drained.getAmount();
@@ -107,6 +133,10 @@ public abstract class SchematicannonFluidFixMixin {
 		int needed = required.getAmount();
 		for (var handler : csf$attachedFluidHandlers) {
 			if (needed <= 0) break;
+			if (FluidRequirementHelper.isInfiniteFluidSupply(handler, required)) {
+				needed = 0;
+				break;
+			}
 			var drained = handler.drain(required.copyWithAmount(needed), FluidAction.EXECUTE);
 			if (drained.isEmpty() || !FluidStack.isSameFluidSameComponents(drained, required)) continue;
 			needed -= drained.getAmount();

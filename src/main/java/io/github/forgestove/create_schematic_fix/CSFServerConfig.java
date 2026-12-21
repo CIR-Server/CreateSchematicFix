@@ -23,6 +23,7 @@ public class CSFServerConfig {
 		public boolean pillarFix = true;
 		public boolean powderSnowFix = true;
 		public boolean pistonFix = true;
+		public boolean headlessPistonFix = true;
 		public boolean mechanicalPistonFix = true;
 		public boolean schematicannonOutputFix = true;
 	}

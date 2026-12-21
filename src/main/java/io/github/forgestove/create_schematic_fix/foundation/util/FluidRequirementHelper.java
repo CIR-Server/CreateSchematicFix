@@ -15,7 +15,9 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
 import net.neoforged.neoforge.fluids.CauldronFluidContent;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -37,6 +39,24 @@ public final class FluidRequirementHelper {
 		if (fluid.isEmpty()) return false;
 		return fluid.getFluid().getBucket() != Items.AIR;
 	}
+	public static int bucketsFor(int amount) {
+		return (int) Math.min(Integer.MAX_VALUE, ((long) amount + FluidType.BUCKET_VOLUME - 1) / FluidType.BUCKET_VOLUME);
+	}
+	public static boolean isInfiniteFluidSupply(IFluidHandler handler, FluidStack required) {
+		if (required.isEmpty()) return false;
+		var stored = 0L;
+		var capacity = 0L;
+		for (var tank = 0; tank < handler.getTanks(); tank++) {
+			var fluid = handler.getFluidInTank(tank);
+			if (!fluid.isEmpty() && FluidStack.isSameFluidSameComponents(fluid, required)) stored += fluid.getAmount();
+			if (handler.isFluidValid(tank, required)) capacity += Math.max(0, handler.getTankCapacity(tank));
+		}
+		if (stored <= 0) return false;
+		var overAmount = stored >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) stored + 1;
+		var over = handler.drain(required.copyWithAmount(overAmount), FluidAction.SIMULATE);
+		if (FluidStack.isSameFluidSameComponents(over, required) && over.getAmount() > stored) return true;
+		return capacity > 0 && stored >= capacity && handler.fill(required.copyWithAmount(1), FluidAction.SIMULATE) > 0;
+	}
 	@Nullable
 	public static FluidStack getCauldronFluid(BlockState state) {
 		var content = CauldronFluidContent.getForBlock(state.getBlock());
@@ -46,8 +66,7 @@ public final class FluidRequirementHelper {
 	}
 	public static List<FluidStack> getRequiredFluids(BlockState state, @Nullable BlockEntity be) {
 		var result = new ArrayList<FluidStack>();
-		if (CSF.serverConfig.extra.fluidContainerPrint)
-			for (var fluid : getContainerFluids(state, be)) addFluid(result, fluid);
+		if (CSF.serverConfig.extra.fluidContainerPrint) for (var fluid : getContainerFluids(state, be)) addFluid(result, fluid);
 		if (CSF.serverConfig.extra.fluidBlockPrint && getCauldronFluid(state) == null) {
 			var fluidState = state.getFluidState();
 			if (!fluidState.isEmpty() && fluidState.isSource()) addFluid(result, new FluidStack(fluidState.getType(), 1000));

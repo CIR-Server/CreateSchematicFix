@@ -31,6 +31,26 @@ public abstract class SchematicPrinterPistonFixMixin {
 			return state;
 		return original.call(state);
 	}
+	@WrapOperation(
+		method = {"handleCurrentTarget", "shouldPlaceBlock"}, at = @At(
+		value = "INVOKE",
+		target = "Lnet/createmod/catnip/levelWrappers/SchematicLevel;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
+	)
+	)
+	private static BlockState downgradeHeadlessPiston(SchematicLevel reader, BlockPos pos, Operation<BlockState> original) {
+		var state = original.call(reader, pos);
+		if (!CSF.serverConfig.fix.pistonFix
+			|| CSF.serverConfig.fix.headlessPistonFix
+			|| !(state.getBlock() instanceof PistonBaseBlock)
+			|| !state.getValue(PistonBaseBlock.EXTENDED)) return state;
+		var facing = state.getValue(PistonBaseBlock.FACING);
+		var head = reader.getBlockState(pos.relative(facing));
+		var type = state.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT;
+		if (head.getBlock() instanceof PistonHeadBlock
+			&& head.getValue(PistonHeadBlock.FACING) == facing
+			&& head.getValue(PistonHeadBlock.TYPE) == type) return state;
+		return state.setValue(PistonBaseBlock.EXTENDED, false);
+	}
 	@Inject(method = "shouldPlaceBlock", at = @At("RETURN"), cancellable = true)
 	private void checkPistonPlacement(Level world, PlacementPredicate predicate, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
 		if (!cir.getReturnValueZ() || !CSF.serverConfig.fix.pistonFix || blockReader == null) return;

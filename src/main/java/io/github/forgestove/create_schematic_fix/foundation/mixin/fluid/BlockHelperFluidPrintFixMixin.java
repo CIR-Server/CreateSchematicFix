@@ -1,6 +1,7 @@
 package io.github.forgestove.create_schematic_fix.foundation.mixin.fluid;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.simibubi.create.content.fluids.tank.CreativeFluidTankBlockEntity.CreativeSmartFluidTank;
 import com.simibubi.create.foundation.utility.BlockHelper;
 import io.github.forgestove.create_schematic_fix.CSF;
 import io.github.forgestove.create_schematic_fix.foundation.util.FluidRequirementHelper;
@@ -22,7 +23,6 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(BlockHelper.class)
 public abstract class BlockHelperFluidPrintFixMixin {
 	@WrapMethod(method = "prepareBlockEntityData")
-	@Nullable
 	private static CompoundTag addPrintedFluids(
 		Level level,
 		BlockState blockState,
@@ -57,7 +57,9 @@ public abstract class BlockHelperFluidPrintFixMixin {
 		@Nullable CompoundTag data,
 		Operation<Void> original
 	) {
-		var cauldronState = CSF.serverConfig.extra.fluidContainerPrint && state.is(BlockTags.CAULDRONS) && !state.is(Blocks.CAULDRON) ? state : null;
+		var cauldronState = CSF.serverConfig.extra.fluidContainerPrint && state.is(BlockTags.CAULDRONS) && !state.is(Blocks.CAULDRON)
+			? state
+			: null;
 		original.call(world, state, target, stack, data);
 		if (!CSF.serverConfig.extra.fluidContainerPrint) return;
 		if (cauldronState != null && world.getBlockState(target).is(Blocks.CAULDRON))
@@ -72,7 +74,9 @@ public abstract class BlockHelperFluidPrintFixMixin {
 		var registries = world.registryAccess();
 		for (var i = 0; i < list.size(); i++) {
 			var fluid = FluidStack.parseOptional(registries, list.getCompound(i));
-			if (!fluid.isEmpty()) handler.fill(fluid, FluidAction.EXECUTE);
+			if (fluid.isEmpty()) continue;
+			if (handler instanceof CreativeSmartFluidTank creative) creative.setContainedFluid(fluid);
+			else handler.fill(fluid, FluidAction.EXECUTE);
 		}
 	}
 }
