@@ -19,6 +19,7 @@ public class SchematicFixRegistrar {
 			ChainConveyorRequireFix.register();
 			PistonRequireFix.register();
 			PoweredShaftRequireFix.register();
+			SpecialRequirementFix.register();
 		}));
 	}
 }

@@ -26,6 +26,7 @@ public class CSFServerConfig {
 		public boolean headlessPistonFix = true;
 		public boolean mechanicalPistonFix = true;
 		public boolean schematicannonOutputFix = true;
+		public boolean specialRequirementFix = true;
 	}
 	public static class Extra {
 		public boolean fluidBlockPrint = true;

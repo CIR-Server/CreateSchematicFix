@@ -44,6 +44,7 @@ get the coordinate fixes.
 | Fix      | Headless piston printing           | Prints headless vanilla pistons in blueprints in their extended state, or as ordinary retracted pistons when disabled                                     |
 | Fix      | Mechanical piston printing fix     | Prints mechanical piston heads and consumes a piston extension pole                                                                                                                        |
 | Fix      | Schematicannon output overflow fix | When a stack in a schematicannon output slot exceeds the vanilla stack limit, moves the excess items into adjacent containers, or drops them at the schematicannon if none can accept them |
+| Fix      | Duplicate material requirement fix | Does not count materials twice for Create Big Cannons shells and cartridges when printing blueprints |
 | Extra    | Fluid block printing               | Allows printing fluid-containing blocks from blueprints, including fluid sources, waterlogged and lava-logged blocks                                                                       |
 | Extra    | Fluid container contents printing  | Allows the schematicannon to draw fluids from adjacent fluid containers or fluid items to print fluid contents in tanks, cauldrons and similar containers                                  |
 

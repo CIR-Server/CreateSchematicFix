@@ -40,5 +40,7 @@
 	"create_schematic_fix.config.option.fix.poweredShaftFix": "Powered shaft printing fix",
 	"create_schematic_fix.config.option.fix.poweredShaftFix.tooltip": "Fixes powered shafts not being placed correctly and their materials not being counted when printing blueprints",
 	"create_schematic_fix.config.option.fix.schematicannonOutputFix": "Schematicannon output stack overflow fix",
-	"create_schematic_fix.config.option.fix.schematicannonOutputFix.tooltip": "When a stack in a schematicannon output slot exceeds the vanilla stack limit, moves the excess items into adjacent containers, or drops them at the schematicannon if none can accept them"
+	"create_schematic_fix.config.option.fix.schematicannonOutputFix.tooltip": "When a stack in a schematicannon output slot exceeds the vanilla stack limit, moves the excess items into adjacent containers, or drops them at the schematicannon if none can accept them",
+	"create_schematic_fix.config.option.fix.specialRequirementFix": "Duplicate material requirement fix",
+	"create_schematic_fix.config.option.fix.specialRequirementFix.tooltip": "Does not count materials twice for Create Big Cannons shells and cartridges when printing blueprints"
 }
