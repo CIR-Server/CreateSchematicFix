@@ -1,9 +1,11 @@
 package io.github.forgestove.create_schematic_fix.foundation.mixin.fix.coordinate;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.content.schematics.SchematicExport;
 import io.github.forgestove.create_schematic_fix.CSF;
 import io.github.forgestove.create_schematic_fix.foundation.events.FactoryPanelCoordinateFix;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,10 +21,19 @@ public abstract class SchematicExportCoordinateFixMixin {
 	private static CompoundTag makeConnectionPositionsRelative(
 		StructureTemplate template,
 		CompoundTag tag,
-		Operation<CompoundTag> original
+		Operation<CompoundTag> original,
+		@Local(argsOnly = true, ordinal = 0) BlockPos first,
+		@Local(argsOnly = true, ordinal = 1) BlockPos second
 	) {
 		CompoundTag result = original.call(template, tag);
-		if (CSF.serverConfig.fix.coordinateFix) FactoryPanelCoordinateFix.makeConnectionPositionsRelative(result);
+		if (CSF.serverConfig.fix.coordinateFix) {
+			var exportOrigin = new BlockPos(
+				Math.min(first.getX(), second.getX()),
+				Math.min(first.getY(), second.getY()),
+				Math.min(first.getZ(), second.getZ())
+			);
+			FactoryPanelCoordinateFix.markExportOrigin(result, exportOrigin);
+		}
 		return result;
 	}
 }

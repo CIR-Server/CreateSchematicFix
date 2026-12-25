@@ -1,21 +1,33 @@
 package io.github.forgestove.create_schematic_fix.foundation.events;
-import com.mojang.serialization.Codec;
+import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.api.contraption.transformable.MovedBlockTransformerRegistries;
+import com.simibubi.create.content.contraptions.StructureTransform;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
+import io.github.forgestove.create_schematic_fix.CSF;
+import io.github.forgestove.create_schematic_fix.foundation.util.FactoryPanelOriginExtension;
+import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
-import java.util.List;
-import java.util.function.UnaryOperator;
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
+import java.util.HashSet;
 public class FactoryPanelCoordinateFix {
-	public static final String RELATIVE_POSITIONS_KEY = "RelativePositions";
-	private static final Codec<List<FactoryPanelPosition>> POSITION_LIST_CODEC = Codec.list(FactoryPanelPosition.CODEC);
-	private static final Codec<List<FactoryPanelConnection>> CONNECTION_LIST_CODEC = Codec.list(FactoryPanelConnection.CODEC);
-	public static void makeConnectionPositionsRelative(CompoundTag templateTag) {
+	public static final String EXPORT_ORIGIN_KEY = "ExportOrigin";
+	private static final String[] CONNECTION_KEYS = {"Targeting", "TargetedBy", "TargetedByLinks"};
+	public static void register() {
+		MovedBlockTransformerRegistries.BLOCK_ENTITY_TRANSFORMERS.registerProvider(
+			type -> type == AllBlockEntityTypes.FACTORY_PANEL.get() ? FactoryPanelCoordinateFix::transform : null
+		);
+	}
+	public static void markExportOrigin(CompoundTag templateTag, BlockPos exportOrigin) {
 		ListTag palette = templateTag.getList("palette", Tag.TAG_COMPOUND);
 		ListTag blocks = templateTag.getList("blocks", Tag.TAG_COMPOUND);
 		String gaugeId = AllBlocks.FACTORY_GAUGE.getId().toString();
@@ -25,33 +37,57 @@ public class FactoryPanelCoordinateFix {
 			if (stateIndex < 0 || stateIndex >= palette.size()) continue;
 			if (!palette.getCompound(stateIndex).getString("Name").equals(gaugeId)) continue;
 			if (!blockTag.contains("nbt", Tag.TAG_COMPOUND)) continue;
-			ListTag posList = blockTag.getList("pos", Tag.TAG_INT);
-			if (posList.size() < 3) continue;
-			var origin = new BlockPos(posList.getInt(0), posList.getInt(1), posList.getInt(2));
 			CompoundTag beTag = blockTag.getCompound("nbt");
-			var changed = false;
-			for (var key : beTag.getAllKeys()) {
-				if (!(beTag.get(key) instanceof CompoundTag panelTag)) continue;
-				changed |= shiftList(panelTag, "Targeting", POSITION_LIST_CODEC, pos -> shiftPosition(pos, origin));
-				changed |= shiftList(panelTag, "TargetedBy", CONNECTION_LIST_CODEC, conn -> shiftConnection(conn, origin));
-				changed |= shiftList(panelTag, "TargetedByLinks", CONNECTION_LIST_CODEC, conn -> shiftConnection(conn, origin));
-			}
-			if (changed) beTag.putBoolean(RELATIVE_POSITIONS_KEY, true);
+			if (!hasConnectionData(beTag)) continue;
+			beTag.putIntArray(EXPORT_ORIGIN_KEY, new int[]{exportOrigin.getX(), exportOrigin.getY(), exportOrigin.getZ()});
 		}
 	}
-	private static <T> boolean shiftList(CompoundTag panelTag, String key, Codec<List<T>> codec, UnaryOperator<T> shift) {
-		if (!panelTag.contains(key, Tag.TAG_LIST)) return false;
-		var values = codec.parse(NbtOps.INSTANCE, panelTag.get(key)).result().orElse(null);
-		if (values == null || values.isEmpty()) return false;
-		var encoded = codec.encodeStart(NbtOps.INSTANCE, values.stream().map(shift).toList()).result().orElse(null);
-		if (encoded == null) return false;
-		panelTag.put(key, encoded);
-		return true;
+	public static BlockPos readExportOrigin(CompoundTag tag) {
+		int[] origin = tag.getIntArray(EXPORT_ORIGIN_KEY);
+		return origin.length == 3 ? new BlockPos(origin[0], origin[1], origin[2]) : null;
 	}
-	private static FactoryPanelPosition shiftPosition(FactoryPanelPosition pos, BlockPos origin) {
-		return new FactoryPanelPosition(pos.pos().subtract(origin), pos.slot());
+	private static boolean hasConnectionData(CompoundTag beTag) {
+		for (var key : beTag.getAllKeys()) {
+			if (!(beTag.get(key) instanceof CompoundTag panelTag)) continue;
+			for (var connectionKey : CONNECTION_KEYS)
+				if (!panelTag.getList(connectionKey, Tag.TAG_COMPOUND).isEmpty()) return true;
+		}
+		return false;
 	}
-	private static FactoryPanelConnection shiftConnection(FactoryPanelConnection conn, BlockPos origin) {
-		return new FactoryPanelConnection(shiftPosition(conn.from, origin), conn.amount, conn.arrowBendMode);
+	private static void transform(BlockEntity be, StructureTransform transform) {
+		if (!CSF.serverConfig.fix.coordinateFix) return;
+		if (!(be instanceof FactoryPanelBlockEntity panelBE)) return;
+		if (!(be.getLevel() instanceof SchematicLevel schematicLevel)) return;
+		BlockPos exportOrigin = ((FactoryPanelOriginExtension) be).csf$getExportOrigin();
+		if (exportOrigin == null) return;
+		BlockPos anchor = schematicLevel.anchor;
+		for (FactoryPanelBehaviour behaviour : panelBE.panels.values()) {
+			if (!behaviour.active) continue;
+			var targeting = new HashSet<FactoryPanelPosition>();
+			for (FactoryPanelPosition pos : behaviour.targeting)
+				targeting.add(transformPosition(pos, transform, exportOrigin, anchor));
+			behaviour.targeting = targeting;
+			var targetedBy = new HashMap<FactoryPanelPosition, FactoryPanelConnection>();
+			for (FactoryPanelConnection conn : behaviour.targetedBy.values()) {
+				transformConnection(conn, transform, exportOrigin, anchor);
+				targetedBy.put(conn.from, conn);
+			}
+			behaviour.targetedBy = targetedBy;
+			var targetedByLinks = new HashMap<BlockPos, FactoryPanelConnection>();
+			for (FactoryPanelConnection conn : behaviour.targetedByLinks.values()) {
+				transformConnection(conn, transform, exportOrigin, anchor);
+				targetedByLinks.put(conn.from.pos(), conn);
+			}
+			behaviour.targetedByLinks = targetedByLinks;
+		}
+	}
+	private static FactoryPanelPosition transformPosition(FactoryPanelPosition pos, StructureTransform transform, BlockPos exportOrigin, BlockPos anchor) {
+		var templatePos = pos.pos().subtract(exportOrigin);
+		return new FactoryPanelPosition(anchor.offset(transform.applyWithoutOffset(templatePos)), pos.slot());
+	}
+	private static void transformConnection(FactoryPanelConnection conn, StructureTransform transform, BlockPos exportOrigin, BlockPos anchor) {
+		conn.from = transformPosition(conn.from, transform, exportOrigin, anchor);
+		conn.path.clear();
+		conn.cachedSource = new WeakReference<>(null);
 	}
 }
