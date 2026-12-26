@@ -9,7 +9,6 @@ public class SchematicFixRegistrar {
 	@SubscribeEvent
 	private static void onCommonSetup(FMLCommonSetupEvent event) {
 		event.enqueueWork(() -> Mods.create.executeIfInstalled(() -> {
-			FactoryPanelWriteFix.register();
 			FactoryPanelCoordinateFix.register();
 			FrogportWriteFix.register();
 			BeltWriteFix.register();

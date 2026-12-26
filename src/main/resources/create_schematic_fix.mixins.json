@@ -17,6 +17,7 @@
 		"fix.copycat.RotatedPillarConnectionFixMixin",
 		"fix.crafter.MechanicalCrafterMirrorFixMixin",
 		"fix.factory.FactoryPanelTransformMixin",
+		"fix.factory.FactoryPanelWriteSafeFixMixin",
 		"fix.fluidtank.FluidTankSchematicFixMixin",
 		"fix.frogport.PackagePortTransformMixin",
 		"fix.itemvault.ItemVaultSchematicFixMixin",
