@@ -5,7 +5,7 @@ import io.github.forgestove.flexconfig.api.annotation.Category;
 import io.github.forgestove.flexconfig.api.annotation.Config;
 import io.github.forgestove.flexconfig.api.annotation.OnChange;
 import io.github.forgestove.flexconfig.api.registration.ConfigChangeHandler;
-@Config(value = CSF.ID, type = ConfigType.SERVER)
+@Config(id = CSF.ID, type = ConfigType.SERVER)
 public class CSFServerConfig {
 	@Category public Fix fix = new Fix();
 	@Category public Extra extra = new Extra();
