@@ -14,6 +14,7 @@ public class CSFServerConfig {
 		public boolean factoryPanelFix = true;
 		public boolean frogportFix = true;
 		public boolean mechanicalArmFix = true;
+		public boolean ae2CableBusFix = true;
 		public boolean chainConveyorFix = true;
 		@OnChange(BlocksChangeHandler.class) public boolean poweredShaftFix = true;
 		public boolean fluidTankFix = true;

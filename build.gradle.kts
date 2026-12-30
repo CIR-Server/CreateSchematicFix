@@ -71,6 +71,7 @@ dependencies {
 	//endregion
 	runtimeOnly("mezz.jei:jei-${p("mcVersion")}-${p("loader")}:${p("jeiVersion")}")
 	runtimeOnly("maven.modrinth:jade:${p("jadeVersion")}+${p("loader")}")
+	compileOnly("maven.modrinth:ae2:${p("ae2Version")}")
 	compileOnly("com.demonwav.mcdev:annotations:2.1.0")
 	add("additionalRuntimeClasspath", mixinAgentNotation)
 }

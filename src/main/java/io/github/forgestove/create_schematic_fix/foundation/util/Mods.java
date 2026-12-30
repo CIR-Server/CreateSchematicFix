@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 public enum Mods {
+	ae2,
 	create,
 	csf(CSF.ID),
 	fluidlogistics,

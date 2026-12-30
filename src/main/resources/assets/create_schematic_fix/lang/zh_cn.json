@@ -9,6 +9,8 @@
 	"create_schematic_fix.config.option.extra.fluidRender.tooltip": "在蓝图预览中渲染流体",
 	"create_schematic_fix.config.option.fix.beltFix": "传送带数据修复",
 	"create_schematic_fix.config.option.fix.beltFix.tooltip": "蓝图打印传送带时保留染色与覆盖状态",
+	"create_schematic_fix.config.option.fix.ae2CableBusFix": "AE2 线缆打印修复",
+	"create_schematic_fix.config.option.fix.ae2CableBusFix.tooltip": "蓝图加农炮按实际材料安装 AE2 线缆、侧面部件和伪装板。保留朝向，不复制库存、升级卡、过滤器或 P2P 频率。",
 	"create_schematic_fix.config.option.fix.chainConveyorFix": "锁链传动轮修复",
 	"create_schematic_fix.config.option.fix.chainConveyorFix.tooltip": "蓝图打印锁链传动轮时保留并补全双向连接，同时将所需锁链计入材料需求",
 	"create_schematic_fix.config.option.fix.coordinateFix": "蓝图坐标变换修复",
